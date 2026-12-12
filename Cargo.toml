@@ -1,0 +1,20 @@
+[package]
+name = "cl999-rust-vless"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "cl999-rust-vless"
+path = "main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+futures-util = "0.3"
+tokio = { version = "1", features = ["full"] }
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
