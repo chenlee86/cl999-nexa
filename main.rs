@@ -80,13 +80,11 @@ async fn sub_handler(headers: HeaderMap, State(state): State<Arc<AppState>>) -> 
 
 #[tokio::main]
 async fn main() {
-    // Baked defaults for panels with no env-var UI (Solare TeamSpeak yolk);
-    // env vars still override when present.
-    let uuid_str = std::env::var("UUID").unwrap_or_else(|_| "f9bf68f5-a8bc-491d-8d6a-cb5caa35ce65".to_string());
-    let ws_path = std::env::var("WS_PATH").unwrap_or_else(|_| "/ws-b8ff5eab".to_string());
+    let uuid_str = std::env::var("UUID").unwrap_or_else(|_| uuid::Uuid::new_v4().to_string());
+    let ws_path = std::env::var("WS_PATH").unwrap_or_else(|_| "/ws".to_string());
     let ws_path = if ws_path.starts_with('/') { ws_path } else { format!("/{ws_path}") };
     let domain = std::env::var("DOMAIN").ok().filter(|s| !s.is_empty());
-    let name = std::env::var("NAME").unwrap_or_else(|_| "cl999-solare".to_string());
+    let name = std::env::var("NAME").unwrap_or_else(|_| "cl999-nexa".to_string());
     // Port: env PORT, then Pterodactyl SERVER_PORT, then a
     // default_voice_port=<n> style argument (TeamSpeak startup command),
     // then 8080. Other arguments are ignored.
@@ -100,7 +98,7 @@ async fn main() {
         .or(arg_port)
         .unwrap_or(8080);
     let (app, tunnel) = build_router(&uuid_str, &ws_path, domain, &name);
-    if std::env::var("TUNNEL").map(|v| v != "0").unwrap_or(true) {
+    if std::env::var("TUNNEL").map(|v| v == "1").unwrap_or(false) {
         tokio::spawn(run_quick_tunnel(port, tunnel));
     }
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
